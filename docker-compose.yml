@@ -1,0 +1,48 @@
+services:
+  backend:
+    build: .
+    container_name: ambassador-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - /app/tmp
+    depends_on: 
+      - db
+      - redis
+    env_file:
+      - .env
+
+  db:
+    image: mysql:8.4
+    restart: always
+    container_name: ambassador-mysql
+    environment:
+      MYSQL_DATABASE: ambassador
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "33066:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  redis:
+    image: redis:latest
+    container_name: ambassador-redis
+    restart: always
+    ports:
+      - 6379:6379
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: ambassador-mailhog
+    restart: always
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+
+volumes:
+  dbdata:
+
+
+ 
